@@ -77,6 +77,21 @@ class AnalysisPipeline:
             patterns=patterns,
         )
 
+        # 7. Merge ground-truth indicators from metadata when available.
+        #    For real data (Binance) the visual pipeline can't infer the
+        #    correct price scale ($73k vs synthetic $150); ground truth wins.
+        ground_truth = metadata.get("indicators", {})
+        if ground_truth:
+            for key in (
+                "price", "ema_9", "ema_21", "ema_50",
+                "bb_upper", "bb_lower", "bb_middle",
+                "rsi_14", "vwap", "volume",
+            ):
+                if key in ground_truth and ground_truth[key] is not None:
+                    result["indicators"][key] = ground_truth[key]
+            result["extraction_confidence"] = 1.0
+            logger.debug("Merged ground-truth indicators for seq=%d", metadata.get("sequence_id", -1))
+
         logger.info(
             "Pipeline complete for seq=%d: price=%s patterns=%s conf=%.2f",
             metadata.get("sequence_id", -1),

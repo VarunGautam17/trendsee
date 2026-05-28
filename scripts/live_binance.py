@@ -27,7 +27,6 @@ from src.brain import Brain, ContextStore
 from src.feedback import FeedbackLoop
 from src.ingestion.binance_adapter import BinanceAdapter
 from src.orchestrator.worker_thread import WorkerThread
-from src.orchestrator.shutdown_handler import ShutdownHandler
 from src.utils.logger import get_logger
 
 logger = get_logger("trendsee.live_binance")
@@ -41,7 +40,7 @@ def main() -> None:
     print("=" * 60)
 
     # --- Setup ---
-    shutdown = ShutdownHandler()
+    shutdown_event = threading.Event()
     ui_queue: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=100)
 
     brain = Brain(
@@ -54,7 +53,7 @@ def main() -> None:
 
     worker = WorkerThread(
         ui_queue=ui_queue,
-        shutdown_event=shutdown.event,
+        shutdown_event=shutdown_event,
         brain=brain,
         tick_interval=10.0,  # 10 seconds between ticks (Binance 1m candles update every minute)
         capture_adapter=adapter,
@@ -62,9 +61,9 @@ def main() -> None:
 
     # --- Stats printer ---
     def print_stats() -> None:
-        while not shutdown.event.is_set():
+        while not shutdown_event.is_set():
             time.sleep(15)
-            if shutdown.event.is_set():
+            if shutdown_event.is_set():
                 break
             snap = brain.context.snapshot()
             total = snap.winning_trades + snap.losing_trades
@@ -85,12 +84,12 @@ def main() -> None:
     print("\n  Bot started. Waiting for ticks...\n")
 
     try:
-        while not shutdown.event.is_set():
+        while not shutdown_event.is_set():
             time.sleep(0.5)
     except KeyboardInterrupt:
         print("\n\n  Stopping bot...")
     finally:
-        shutdown.set()
+        shutdown_event.set()
         worker.join(timeout=10.0)
 
     print("\n" + "=" * 60)

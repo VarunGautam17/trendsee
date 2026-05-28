@@ -25,6 +25,9 @@ logger = get_logger("trendsee.orchestrator")
 _DEFAULT_QUEUE_MAX = 500
 
 
+CaptureAdapter = Any  # duck-type: needs generate_chart(sequence_id) -> (Path, dict)
+
+
 class TradingBot:
     """Thread-safe controller that owns the worker thread."""
 
@@ -32,9 +35,11 @@ class TradingBot:
         self,
         tick_interval: float = 10.0,
         brain=None,
+        capture_adapter: CaptureAdapter | None = None,
     ) -> None:
         self.tick_interval = tick_interval
         self.brain = brain
+        self.capture_adapter = capture_adapter
 
         self._running = False
         self._lock = threading.Lock()
@@ -59,6 +64,7 @@ class TradingBot:
             shutdown_event=self._shutdown_event,
             brain=self.brain,
             tick_interval=self.tick_interval,
+            capture_adapter=self.capture_adapter,
         )
         self._worker.start()
         logger.info("TradingBot started.")
@@ -91,6 +97,7 @@ class TradingBot:
             shutdown_event=threading.Event(),
             brain=self.brain,
             tick_interval=0.0,
+            capture_adapter=self.capture_adapter,
         )
         return worker.manual_tick()
 

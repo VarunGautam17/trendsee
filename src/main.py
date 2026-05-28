@@ -15,6 +15,8 @@ if str(_PROJECT_ROOT) not in sys.path:
 from src.brain import Brain, ContextStore
 from src.ai_layer import AILayer
 from src.feedback import FeedbackLoop
+from src.ingestion.binance_adapter import BinanceAdapter
+from src.ingestion.capture_adapter import SyntheticGenerator
 from src.orchestrator.shutdown_handler import ShutdownHandler
 from src.orchestrator.trading_bot import TradingBot
 from src.ui.tkinter_ui import TkinterUI
@@ -24,6 +26,8 @@ logger = get_logger("trendsee.main")
 
 
 def main() -> None:
+    import os
+
     # Build brain with offline AI and feedback loop
     brain = Brain(
         context_store=ContextStore(),
@@ -31,7 +35,16 @@ def main() -> None:
         feedback_loop=FeedbackLoop(),
     )
 
-    bot = TradingBot(tick_interval=10.0, brain=brain)
+    # Choose data source: live Binance (default) or synthetic for testing
+    mode = os.getenv("TRENDSEE_MODE", "binance").lower()
+    if mode == "synthetic":
+        adapter = SyntheticGenerator()
+        logger.info("Running in SYNTHETIC mode (set TRENDSEE_MODE=binance for live data)")
+    else:
+        adapter = BinanceAdapter(symbol="BTCUSDT", interval="1m", limit=100)
+        logger.info("Running in LIVE BINANCE mode (BTC/USDT 1m candles)")
+
+    bot = TradingBot(tick_interval=10.0, brain=brain, capture_adapter=adapter)
     shutdown = ShutdownHandler(bot)
     shutdown.register()
 
