@@ -1,0 +1,9 @@
+Here's the condensed prompt that would recreate this system:
+
+---
+
+*Build a single-file Python AI trading bot with these 11 classes:*
+
+DataLayer (thread-safe JSON storage) → Brain (rules + weights + pattern stats, self-evolving) → AILayer (Gemini API with simulation fallback) → LearningEngine (pattern DB, replay, confidence calibration) → DecisionEngine (weighted AI + pattern + context of last 5 trades) → ExecutionEngine (BB/RSI filters, SL/TP/RR calc) → Journal (trade records, WIN/LOSS filing) → PostmortemSystem (loss analysis, auto rule generation) → TradeMonitor (outcome simulation, triggers learning) → TradingBot (threaded orchestrator) → TradingUI (Tkinter dashboard).
+
+*Key behaviors:* runs every 10s, learns after every trade, evolves rules from mistakes, adjusts indicator weights dynamically, tracks pattern win rates, reduces confidence after consecutive losses, saves everything to JSON files under data/.

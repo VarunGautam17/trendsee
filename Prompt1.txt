@@ -1,0 +1,12 @@
+Build a single-file Python AI trading bot that reads chart data, predicts market direction (LONG / SHORT / WAIT), executes simulated trades, and learns from mistakes over time.
+It must have:
+A data layer for saving and loading trades and learning data as JSON files
+A brain that stores rules and weights and updates them automatically
+A learning engine that tracks pattern win rates and adjusts confidence
+A decision engine that combines predictions with historical patterns and recent trade context
+An execution engine that filters bad trades and calculates entry, stop loss, and take profit
+A trade journal that records every trade and files it as a win or loss
+A postmortem system that analyzes losing trades and generates new rules
+A trade monitor that resolves open trades and triggers learning after each one
+A Tkinter UI with start, stop, manual cycle, live log, and stats panel
+All classes in one file. Thread-safe. No crashes. Learns and improves after every trade
